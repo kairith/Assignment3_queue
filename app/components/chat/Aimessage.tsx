@@ -1,8 +1,8 @@
 'use client';
 
 import React, { useState, useRef } from 'react';
-import Queue from '../lib/queue';
-import { AiMessageQueue, MessageChat, MessageQueueJob } from '../models/chat.model';
+import Queue from '../../lib/queue';
+import { AiMessageQueue, MessageChat, MessageQueueJob } from '../../models/chat.model';
 
 // Random delay between 3000ms and 5000ms (kept outside the component so it's never treated as render logic)
 function getRandomDelayMs(): number {
