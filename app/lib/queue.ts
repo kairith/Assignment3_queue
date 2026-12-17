@@ -1,33 +1,16 @@
 export class Queue<T> {
-  private items: T[] = [];
+  protected items: T[] = [];
     // define the FIFO enqueue
     enqueue(item: T): void {
         this.items.push(item);
     }
 
-    enqueuePriority(item: T, getPriority: (element: T) => number): void {
-        const itemFirst = getPriority(item);
-        let inserted = false;
-
-
-        for(let i = 0; i < this.items.length; i++) {
-            if(itemFirst > getPriority(this.items[i])) {
-                this.items.splice(i, 0, item);// remove the item at index i and insert the new item at index i using splice
-                inserted = true;
-                break;
-            }
-        }
-
-        if(!inserted) {
-            this.items.push(item);
-        }
-    }
     // apply FIFO ( remove and return the first item in the queue)
     dequeue(): T | undefined {
         return this.items.shift();
     }
     // view the front item
-    peek(): T | undefined {
+    front(): T | undefined {
         return this.items[0];
     }
     // check the queue is empty
@@ -44,6 +27,29 @@ export class Queue<T> {
     clear(): void {
         this.items = [];
     }
+
+    // show the items in the console
+    print(): void {
+        console.log(this.items);
+    }
+}
+
+export class PriorityQueue<T> extends Queue<T> {
+  constructor(private getPriority: (item: T) => number) {
+    super();
+  }
+
+  // higher priority goes first, ties stay FIFO
+  enqueue(item: T): void {
+    const priority = this.getPriority(item);
+    for (let i = 0; i < this.items.length; i++) {
+      if (priority > this.getPriority(this.items[i])) {
+        this.items.splice(i, 0, item); // insert at i, remove nothing
+        return;
+      }
+    }
+    this.items.push(item);
+  }
 }
 
 export default Queue;
