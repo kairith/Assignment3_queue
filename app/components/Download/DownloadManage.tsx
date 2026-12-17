@@ -1,7 +1,7 @@
 'use client';
 
   import React, { useState, useRef, useEffect, useEffectEvent } from 'react';
-  import Queue from '../../lib/queue';
+  import { PriorityQueue } from '../../lib/queue';
   import {
     DownloadRequest,
     DownloadPRogress,
@@ -16,7 +16,7 @@
 
   export default function DownloadManage() {
     // Live data for the timer
-    const queueRef = useRef(new Queue<DownloadRequest>());
+    const queueRef = useRef(new PriorityQueue<DownloadRequest>((d) => d.priority));
     const activeRef = useRef<DownloadPRogress[]>([]);
     const tickRef = useRef(0);
 

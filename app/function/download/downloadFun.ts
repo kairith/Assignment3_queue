@@ -1,4 +1,4 @@
-import Queue from '../../lib/queue';
+import { PriorityQueue } from '../../lib/queue';
 import {
   DownloadRequest,
   DownloadPRogress,
@@ -12,20 +12,17 @@ export function tickToSeconds(tick: number): number {
 
 // Inserts a request by priority (higher first, FIFO for ties)
 export function addToQueue(
-  queue: Queue<DownloadRequest>,
+  queue: PriorityQueue<DownloadRequest>,
   fileName: string,
   priority: number,
   downloadTime: number
 ): void {
-  queue.enqueuePriority(
-    { id: crypto.randomUUID(), fileName, priority, downloadTime },
-    (item) => item.priority
-  );
+  queue.enqueue({ id: crypto.randomUUID(), fileName, priority, downloadTime });
 }
 
 // One tick: 1) complete finished  2) start new while slots free
 export function processTick(
-  queue: Queue<DownloadRequest>,
+  queue: PriorityQueue<DownloadRequest>,
   active: DownloadPRogress[],
   tick: number,
   log: (message: string) => void

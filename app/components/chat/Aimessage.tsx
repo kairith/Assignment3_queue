@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect, useEffectEvent } from 'react';
 import Queue from '../../lib/queue';
 import { AiMessageQueue, MessageChat, MessageQueueJob } from '../../models/chat.model';
 
@@ -20,7 +20,8 @@ export default function AIMessageQueueChat() {
     new Queue<MessageQueueJob>()
   );
   const isProcessingRef = useRef<boolean>(false);
-
+  // Keeps the timer id so it can be cancelled on unmount
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const lastResponseIndexRef = useRef<number>(-1);
 
@@ -48,7 +49,8 @@ export default function AIMessageQueueChat() {
     // Random delay between 3000ms (3s) and 5000ms (5s)
     const delayMs = getRandomDelayMs();
 
-    setTimeout(() => {
+    timerRef.current = setTimeout(() => {
+      timerRef.current = null;
       const nextJob = queue.dequeue();
       setQueueCount(queue.size());
 
@@ -72,6 +74,21 @@ export default function AIMessageQueueChat() {
       processNextAIResponse();
     }, delayMs);
   }
+
+  // Continues with any messages still waiting when the chat is shown again
+  const resumeQueue = useEffectEvent(() => processNextAIResponse());
+
+  // Cancel the pending timer when the component unmounts or is hidden
+  useEffect(() => {
+    resumeQueue();
+    return () => {
+      if (timerRef.current !== null) {
+        clearTimeout(timerRef.current);
+        timerRef.current = null;
+      }
+      isProcessingRef.current = false;
+    };
+  }, []);
 
   // Adds the user's message to the chat and queues an AI response
   function sendMessage(userMessage: string): void {
